@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الربح الحقيقي والتسعير الذكي للمتاجر السعودية</title>
+<meta name="claude:search" content="حاسبة أرباح للمتاجر الإلكترونية السعودية. يدخل التاجر السعر والتكاليف ورسوم الدفع فيظهر صافي الربح والهامش والسعر المقترح ومحاكاة شهرية مع زر نسخ التقرير. تصميم عربي داكن بلمسات زمردية.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1110;--card:#121b19;--line:#22302c;--text:#e9f3f0;--mute:#8fa59f;--em:#10b981;--good:#34d399;--mid:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:16px}
+main{max-width:920px;margin:auto;display:grid;gap:14px}
+header{text-align:center;padding:8px 0}h1{font-size:1.4rem;font-weight:800}h1 span{color:var(--em)}
+h2{font-size:1rem;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+label{display:block;font-size:.88rem;color:var(--mute);margin-bottom:10px}
+input,select{width:100%;margin-top:4px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:600 1rem Cairo,sans-serif}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--em)}
+.check{display:flex;gap:8px;align-items:center;color:var(--text)}.check input{width:18px;height:18px;margin:0;accent-color:var(--em)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:2.3rem;font-weight:800;direction:ltr;text-align:right}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.row b,.num{direction:ltr;unicode-bidi:isolate}
+.badge{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:2px 12px;font-weight:800;margin-bottom:8px}
+.good{color:var(--good)}.mid{color:var(--mid)}.bad{color:var(--bad)}
+.sim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.sim div{background:var(--bg);border-radius:12px;padding:10px 4px}.sim small{display:block;color:var(--mute)}.sim b{font-size:1.05rem}
+button,.btn{display:block;width:100%;background:var(--em);color:#04261b;border:0;border-radius:12px;padding:12px;font:800 1rem Cairo,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px}
+#fallback{display:none;margin-top:8px;width:100%;height:180px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit}
+.pack{border-color:var(--em)}.pack ul{padding-inline-start:20px;color:var(--mute)}
+.note{font-size:.78rem;color:var(--mute)}
+@media(min-width:760px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+.grid{display:grid;gap:14px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>حاسبة <span>الربح الحقيقي</span> والتسعير الذكي</h1><p class="note">للمتاجر السعودية · كل المبالغ بالريال</p></header>
+<div class="grid">
+<section class="card">
+  <h2>بيانات الطلب</h2>
+  <label>سعر البيع للعميل<input id="price" type="number" min="0" step="any" inputmode="decimal" value="199"></label>
+  <label class="check"><input id="incl" type="checkbox" checked> السعر شامل ضريبة 15%</label>
+  <label>تكلفة المنتج للقطعة<input id="cost" type="number" min="0" step="any" inputmode="decimal" value="60"></label>
+  <label>الشحن والتغليف على التاجر<input id="ship" type="number" min="0" step="any" inputmode="decimal" value="25"></label>
+  <label>تكلفة الإعلان للطلب (CPA)<input id="ad" type="number" min="0" step="any" inputmode="decimal" value="40"></label>
+  <label>بوابة الدفع
+    <select id="gate">
+      <option value="1,1">مدى — 1% + 1 ريال</option>
+      <option value="2.2,1">فيزا / ماستركارد — 2.2% + 1 ريال</option>
+      <option value="6.5,1.5">تابي / تمارا — 6.5% + 1.5 ريال</option>
+      <option value="custom">مخصص</option>
+    </select></label>
+  <div class="two">
+    <label>نسبة الدفع %<input id="pct" type="number" min="0" step="any" inputmode="decimal" value="1"></label>
+    <label>رسوم ثابتة<input id="fix" type="number" min="0" step="any" inputmode="decimal" value="1"></label>
+  </div>
+</section>
+<section class="card" aria-live="polite">
+  <h2>صافي الربح لكل طلب (ريال)</h2>
+  <div class="big" id="profit"></div>
+  <span class="badge" id="margin"></span>
+  <div id="details"></div>
+  <h2 style="margin-top:14px">السعر المقترح لهامش 30%</h2>
+  <div class="num good" style="font-size:1.5rem;font-weight:800" id="suggest"></div>
+  <p class="note" id="suggestNote"></p>
+</section>
+</div>
+<section class="card">
+  <h2>محاكاة صافي الربح الشهري (ريال)</h2>
+  <div class="sim" id="sim"></div>
+  <button id="copy" type="button">نسخ ملخص التقرير</button>
+  <textarea id="fallback" readonly aria-label="ملخص التقرير"></textarea>
+  <p class="note" style="margin-top:8px">الحساب يفترض أنك مسجل في ضريبة القيمة المضافة، وأن التكاليف المدخلة بدون الضريبة القابلة للاسترداد. لا يشمل المرتجعات ولا المصاريف الثابتة. رسوم بوابات الدفع تقديرية، فراجع عقدك.</p>
+</section>
+<section class="card pack">
+  <h2>احصل على حزمة التاجر المحترف</h2>
+  <ul><li>حاسبة الحملات الإعلانية</li><li>قوالب صفحات هبوط عالية التحويل</li></ul>
+  <a class="btn" href="#">اطلب حزمة التاجر</a>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const IDS=['price','incl','cost','ship','ad','gate','pct','fix'];
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+const fmt=n=>(Math.abs(n)<0.005?0:n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let report='';
+function calc(){
+  const price=num('price'),incl=$('incl').checked,pct=num('pct')/100,fix=num('fix');
+  const gross=incl?price:price*1.15, net=gross/1.15, fee=gross>0?gross*pct+fix:0;
+  const cost=num('cost'),ship=num('ship'),ad=num('ad');
+  const profit=net-cost-ship-ad-fee, margin=net>0?profit/net*100:null;
+  const cls=margin===null||margin<10?'bad':margin<=25?'mid':'good';
+  $('profit').textContent=fmt(profit);$('profit').className='big '+cls;
+  const mt=margin===null?'—':margin.toFixed(1)+'%';
+  $('margin').textContent='هامش الربح الصافي: '+mt;$('margin').className='badge '+cls;
+  const rows=[['يدفع العميل',gross],['ضريبة القيمة المضافة',gross-net],['الإيراد بدون الضريبة',net],['رسوم الدفع',fee],['إجمالي التكاليف',cost+ship+ad+fee]];
+  $('details').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><b>${fmt(r[1])}</b></div>`).join('');
+  // net - gross*pct - fix - C = 0.30*net  =>  net = (C+fix) / (0.70 - 1.15*pct)
+  const den=0.7-1.15*pct; let sug='غير ممكن';
+  if(den>0){
+    const n=(cost+ship+ad+fix)/den, shown=incl?n*1.15:n;
+    sug=fmt(Math.ceil(shown*100-1e-7)/100)+' ر.س';
+    $('suggestNote').textContent=incl?'شامل الضريبة':'غير شامل الضريبة';
+  } else $('suggestNote').textContent='نسبة الدفع أعلى من أن تسمح بهذا الهامش';
+  $('suggest').textContent=sug;
+  $('sim').innerHTML=[100,300,500].map(q=>`<div><small>${q} طلب</small><b class="num ${cls}">${fmt(profit*q)}</b></div>`).join('');
+  report=['تقرير الربح لكل طلب',
+   `سعر البيع: ${fmt(price)} ر.س (${incl?'شامل':'غير شامل'} الضريبة)`,
+   `تكلفة المنتج: ${fmt(cost)} ر.س`,`الشحن والتغليف: ${fmt(ship)} ر.س`,`الإعلان: ${fmt(ad)} ر.س`,
+   `رسوم الدفع: ${fmt(fee)} ر.س`,`صافي الربح: ${fmt(profit)} ر.س`,`هامش الربح: ${mt}`,
+   `السعر المقترح لهامش 30%: ${sug}`,
+   ...[100,300,500].map(q=>`الربح الشهري عند ${q} طلب: ${fmt(profit*q)} ر.س`)].join('\n');
+  if($('fallback').style.display==='block')$('fallback').value=report;
+  window.claude?.hot?.snapshot?.(state);
+}
+const state=()=>Object.fromEntries(IDS.map(i=>[i,i==='incl'?$(i).checked:$(i).value]));
+$('gate').addEventListener('change',()=>{
+  if($('gate').value!=='custom')[$('pct').value,$('fix').value]=$('gate').value.split(',');
+  calc();
+});
+['pct','fix'].forEach(i=>$(i).addEventListener('input',()=>{$('gate').value='custom'}));
+document.addEventListener('input',calc);
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(report);$('copy').textContent='تم النسخ ✓';setTimeout(()=>$('copy').textContent='نسخ ملخص التقرير',2000)}
+  catch{const t=$('fallback');t.style.display='block';t.value=report;t.select();$('copy').textContent='انسخ النص المحدد أدناه'}
+});
+function start(d){
+  IDS.forEach(i=>{if(d&&i in d){if(i==='incl')$(i).checked=d[i];else $(i).value=d[i]}});
+  calc();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
